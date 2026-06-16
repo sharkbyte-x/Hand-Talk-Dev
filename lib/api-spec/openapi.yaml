@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hand Talk API - ASL/NASL interpretation and translation
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: signs
+    description: Sign language dictionary operations
+  - name: sessions
+    description: Interpretation session operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +26,309 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /signs:
+    get:
+      operationId: listSigns
+      tags: [signs]
+      summary: List signs in the dictionary
+      parameters:
+        - name: language
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ASL, NASL]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of signs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignList"
+
+  /signs/translate:
+    post:
+      operationId: translateToSigns
+      tags: [signs]
+      summary: Translate a text phrase into a sequence of sign images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslateInput"
+      responses:
+        "200":
+          description: Translation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslateResult"
+
+  /signs/{word}:
+    get:
+      operationId: getSign
+      tags: [signs]
+      summary: Get sign illustration for a specific word
+      parameters:
+        - name: word
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: language
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ASL, NASL]
+      responses:
+        "200":
+          description: Sign data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sign"
+        "404":
+          description: Sign not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignNotFound"
+
+  /sessions:
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new interpretation session recording user consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}/captions:
+    post:
+      operationId: addCaption
+      tags: [sessions]
+      summary: Record a recognized sign caption in the session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptionInput"
+      responses:
+        "201":
+          description: Caption recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Caption"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [sessions]
+      summary: Get aggregate usage statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Sign:
+      type: object
+      required: [word, language, imageUrl, hasSign, isFingerspelled, isNaslEarlyAccess]
+      properties:
+        word:
+          type: string
+        language:
+          type: string
+          enum: [ASL, NASL]
+        imageUrl:
+          type: ["string", "null"]
+        hasSign:
+          type: boolean
+        isFingerspelled:
+          type: boolean
+        isNaslEarlyAccess:
+          type: boolean
+        contributor:
+          type: ["string", "null"]
+
+    SignList:
+      type: object
+      required: [signs, total]
+      properties:
+        signs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sign"
+        total:
+          type: integer
+
+    SignNotFound:
+      type: object
+      required: [word, fingerspelling]
+      properties:
+        word:
+          type: string
+        fingerspelling:
+          type: array
+          items:
+            type: string
+        message:
+          type: string
+
+    TranslateInput:
+      type: object
+      required: [text, language]
+      properties:
+        text:
+          type: string
+        language:
+          type: string
+          enum: [ASL, NASL]
+
+    TranslateResult:
+      type: object
+      required: [originalText, tokens]
+      properties:
+        originalText:
+          type: string
+        tokens:
+          type: array
+          items:
+            $ref: "#/components/schemas/SignToken"
+
+    SignToken:
+      type: object
+      required: [word, hasSign, isFingerspelled, isNaslEarlyAccess]
+      properties:
+        word:
+          type: string
+        hasSign:
+          type: boolean
+        imageUrl:
+          type: ["string", "null"]
+        isFingerspelled:
+          type: boolean
+        isNaslEarlyAccess:
+          type: boolean
+        contributor:
+          type: ["string", "null"]
+
+    SessionInput:
+      type: object
+      required: [role, language, consentGiven]
+      properties:
+        role:
+          type: string
+          enum: [SIGNER, HEARING]
+        language:
+          type: string
+          enum: [ASL, NASL]
+        consentGiven:
+          type: boolean
+
+    Session:
+      type: object
+      required: [id, role, language, consentGiven, createdAt]
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum: [SIGNER, HEARING]
+        language:
+          type: string
+          enum: [ASL, NASL]
+        consentGiven:
+          type: boolean
+        createdAt:
+          type: string
+
+    CaptionInput:
+      type: object
+      required: [text, confidence]
+      properties:
+        text:
+          type: string
+        confidence:
+          type: number
+        hasNmmWarning:
+          type: boolean
+
+    Caption:
+      type: object
+      required: [id, sessionId, text, confidence, createdAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        text:
+          type: string
+        confidence:
+          type: number
+        hasNmmWarning:
+          type: boolean
+        createdAt:
+          type: string
+
+    Stats:
+      type: object
+      required: [totalSessions, totalCaptions, aslSignsInLibrary, naslSignsInLibrary]
+      properties:
+        totalSessions:
+          type: integer
+        totalCaptions:
+          type: integer
+        aslSignsInLibrary:
+          type: integer
+        naslSignsInLibrary:
+          type: integer

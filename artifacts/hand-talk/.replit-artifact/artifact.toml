@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Hand Talk"
+version = "1.0.0"
+id = "artifacts/hand-talk"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20453
+
+[services.development]
+run = "pnpm --filter @workspace/hand-talk run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hand-talk", "run", "build" ]
+publicDir = "artifacts/hand-talk/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20453"
+BASE_PATH = "/"
