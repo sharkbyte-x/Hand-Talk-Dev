@@ -25,9 +25,7 @@ export default function Home() {
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6">
           Bridge the silent divide
         </h1>
-        <p className="text-lg text-muted-foreground mb-12 max-w-xl">
-          A quiet, purposeful tool for people who sign. Hand Talk bridges ASL and NASL communication in real-time, working alongside your video calls to ensure everyone is understood.
-        </p>
+        <p className="text-lg text-muted-foreground mb-12 max-w-xl">Hand Talk bridges ASL and NASL communication in real-time, working alongside your video calls to ensure everyone is understood.</p>
 
         <Button size="lg" className="w-full sm:w-auto text-lg px-8 h-14" onClick={handleStart}>
           Start Session
