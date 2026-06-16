@@ -6,6 +6,7 @@ import "@tensorflow/tfjs-converter";
 import { useSessionContext } from "@/context/session-context";
 import { useAddCaption, useTranslateToSigns, SessionRole, SignToken } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout";
+import { proxyImageUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -279,7 +280,7 @@ function HearingSession() {
                     <div className="w-32 h-32 md:w-40 md:h-40 bg-muted/30 border rounded-lg overflow-hidden relative flex items-center justify-center">
                       {token.imageUrl ? (
                         <img 
-                          src={token.imageUrl} 
+                          src={proxyImageUrl(token.imageUrl)} 
                           alt={token.word} 
                           className="w-full h-full object-cover"
                         />

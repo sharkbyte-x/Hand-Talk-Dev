@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Loader2, BookOpen } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounce } from "@/hooks/use-debounce";
+import { proxyImageUrl } from "@/lib/utils";
 
 export default function Library() {
   const [search, setSearch] = useState("");
@@ -84,7 +85,7 @@ export default function Library() {
                     <div className="aspect-square bg-muted/30 relative flex items-center justify-center border-b">
                       {sign.imageUrl ? (
                         <img 
-                          src={sign.imageUrl} 
+                          src={proxyImageUrl(sign.imageUrl)} 
                           alt={`Sign for ${sign.word}`} 
                           className="w-full h-full object-cover"
                         />
